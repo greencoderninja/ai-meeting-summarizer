@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Meeting Summarizer</title>
+    <style>
+        body {
+            background-image: url('tile.jpg');
+	    background-repeat: repeat;
+
+        }
+	.speaker-icon img {
+	    width: 24px; /* Adjust based on your preference */
+	    height: 24px; /* Adjust based on your preference */
+	    image-rendering: pixelated; /* Keep the retro, pixelated look */
+	}
+	.retro-button {
+	    image-rendering: pixelated; /* Keep the retro, pixelated look */
+	    background-color: #008080;
+	    color: white;
+	    padding: 10px 20px;
+	    border: 2px solid #000; /* Add a solid black border */
+	    cursor: pointer;
+	    font-size: 16px;
+	    font-family: 'Courier New', Courier, monospace; /* Use a monospaced font for retro feel */
+	    text-shadow: 1px 1px #000; /* Give some depth with text shadow */
+	    box-shadow: 3px 3px #000; /* Add a shadow to the button for a 3D effect */
+	    display: inline-block;
+	    transform: rotate(-5deg); /* Slightly rotate the button for a quirky look */
+	}
+	.bottom-left {
+	    /* Positions the GIF at the bottom left corner */
+	    position: absolute;
+	    left: 10%;
+	    bottom: 10%;
+	}
+	.top-left {
+	    /* Positions the GIF at the top left corner */
+	    position: absolute;
+	    left: 10%;
+	    top: 7%;
+	}
+	.top-right {
+	    /* Positions the GIF at the top left corner */
+	    position: absolute;
+	    right: 10%;
+	    top: 7%;
+	}
+	.cat {
+	    /* Positions the GIF at the top left corner */
+	    position: absolute;
+	    right: 17%;
+	    bottom: 30%;
+	}
+	.bottom-center {
+	    /* Centers the GIF at the bottom */
+	    position: absolute;
+	    left: 50%;
+	    bottom: 2%;
+	    transform: translateX(-50%);
+	}
+	.play-button {
+	    background-color: #008080;
+	    color: white;
+	    padding: 10px 20px;
+	    border: none;
+	    cursor: pointer;
+	    font-size: 16px;
+	}
+	.wordart {
+	  font-family: Arial, sans-serif;
+	  font-size: 4em;
+	  font-weight: bold;
+	  position: relative;
+	  z-index: 1;
+	  display: inline-block;
+	  -webkit-font-smoothing: antialiased;
+	  -moz-osx-font-smoothing: grayscale;
+
+	}
+
+	.wordart.rainbow {
+	  transform: scale(1, 1.5);
+	  -webkit-transform: scale(1, 1.5);
+	  -moz-transform: scale(1, 1.5);
+	  -o-transform: scale(1, 1.5);
+	  -ms-transform: scale(1, 1.5);
+	}
+
+	.wordart.rainbow .text {
+	  background: red;
+	  background: -webkit-linear-gradient(left, #b306a9, #ef2667, #f42e2c, #ffa509, #fdfc00, #55ac2f, #0b13fd, #a804af);
+	  background: -o-linear-gradient(left, #b306a9, #ef2667, #f42e2c, #ffa509, #fdfc00, #55ac2f, #0b13fd, #a804af);
+	  background: -moz-linear-gradient(left, #b306a9, #ef2667, #f42e2c, #ffa509, #fdfc00, #55ac2f, #0b13fd, #a804af);
+	  background: linear-gradient(to right, #b306a9, #ef2667, #f42e2c, #ffa509, #fdfc00, #55ac2f, #0b13fd, #a804af);
+	  background-clip: text;
+	  -webkit-background-clip: text;
+	  -webkit-text-fill-color: transparent;
+	}
+        .wordart-container {
+	  text-align: center;
+		margin: 80px auto;
+	}
+        #drop-area {
+            border: 2px dashed #ccc;
+            border-radius: 20px;
+            width: 80%;
+            font-family: sans-serif;
+            margin: 50px auto;
+            padding: 20px;
+            text-align: center;
+        }
+        #uploadProgress {
+	    display: block;
+            width: 50%;
+            margin: 20px auto;
+        }
+        .status-message {
+            text-align: center;
+            margin-top: 10px;
+        }
+        .hidden {
+	    display: none !important;
+
+        }
+	.saveButton {
+	    display: block;
+	    width: 200px;
+	    height: 50px;
+	    font-size: 20px;
+	    margin: 20px auto; /* Center the button horizontally */
+	    cursor: pointer;
+	    background-color: #4CAF50; /* Green */
+	    color: white; /* Text color */
+	    border: none;
+	    border-radius: 5px; /* Rounded corners */
+	    text-align: center;
+	    line-height: 50px; /* Vertically center the text */
+	}
+        #file-transfer {
+            display: none; /* Hidden by default, will be shown during processing */
+            margin: 20px auto;
+            text-align: center;
+        }
+        #dancing-chicken {
+            display: none; /* Hidden by default, will be shown during processing */
+            margin: 20px auto;
+            text-align: center;
+        }
+	#visitor-counter {
+	    display: block;
+            position: absolute;
+            top: 90%;
+            left: 50%;
+            transform: translate(-50%, -50%); /* Adjust for the element's own size */
+            font-size: 2em; /* Example size, adjust as needed */
+        }
+	.scroll {
+	    width: 100%;
+	    height: 100px;
+	    overflow-y: scroll;
+	    border: 1px solid #ccc;
+	}
+
+	#testimonialsSection {
+	    max-width: 500px; /* Adjust based on layout */
+	    margin: auto;
+	}
+	.testimonial {
+	    margin-bottom: 10px;
+	    padding: 5px;
+	    border-bottom: 1px solid #ccc; /* Visually separate testimonials */
+	}
+	.guestbook-header {
+	  font-family: 'Comic Sans MS', cursive, sans-serif; /* Comic Sans MS font */
+	  color: blue; /* Blue color */
+	  font-size: 48px; /* Example font size */
+	  font-weight: bold; /* Bold font */
+	  text-align: center; /* Centered text */
+	  margin: 20px 0; /* Some spacing above and below the title */
+	}
+    </style>
+</head>
+<body>
+
+    <img src="yellow_spinning.gif" alt="Gif 3" class="top-left">
+    <div class="wordart-container">
+       <div class="wordart rainbow" ><span class="text">AI Meeting Summarizer</span></div>
+    </div>
+    <img src="yellow_spinning.gif" alt="Gif 3" class="top-right">
+    <div id="drop-area">
+        <p id="drop-message">Drag and drop a .wav or .mp4 file here</p>
+    </div>
+    <progress id="uploadProgress" value="0" max="100" class="hidden"></progress>
+    <p id="statusMessage" class="status-message hidden"></p>
+    <p id="queueLengthMessage" class="status-message"></p>
+    <button id="saveTranscriptButton" class="saveButton" style="display:none;">Save Transcript</button>
+    <button id="saveSummaryButton" class="saveButton" style="display:none;">Save Summary</button>
+    <div id="playMidi" class="retro-button">
+    <img src="play-icon.png" alt="Play MIDI" class="speaker-icon"> Play MIDI
+    </div>
+    <audio id="midiPlayer"></audio>
+    <img id="file-transfer" alt="File Transfer"/>
+    <img src="cat.png" alt="Gif 3" class="cat">
+    <img id="dancing-chicken" alt="Dancing Chicken"/>
+    <button id="toggleTestimonials">Show Guestbook</button>
+    <div id="testimonialsSection" style="display:none;">
+	<div class="guestbook-header">Guestbook</div>
+        <div id="testimonials" class="scroll"></div>
+        <textarea id="testimonialInput" maxlength="250" placeholder="Enter your feedback/comments (max 250 chars)..."></textarea>
+        <button onclick="submitTestimonial()">Submit</button>
+    </div>
+    <div id="visitor-counter" >
+	    <img src="0.gif" id="digit1">
+	    <img src="0.gif" id="digit2">
+	    <img src="0.gif" id="digit3">
+	    <img src="0.gif" id="digit4">
+    </div>
+    <img src="dino.gif" alt="Gif 4" class="bottom-left">
+    <img src="construction.gif" alt="Gif 3" class="bottom-center">
+
+    <script>
+        const dropArea = document.getElementById('drop-area');
+        const dropMessage = document.getElementById('drop-message');
+        const uploadProgress = document.getElementById('uploadProgress');
+        const statusMessage = document.getElementById('statusMessage');
+        const queueLengthMessage = document.getElementById('queueLengthMessage');
+        const dancingChicken = document.getElementById('dancing-chicken');
+        const fileTransferAnim = document.getElementById('file-transfer');
+        const visitorcounter = document.getElementById('visitor-counter');
+	const saveTranscriptButton = document.getElementById('saveTranscriptButton');
+	const saveSummaryButton = document.getElementById('saveSummaryButton');
+	const playButton = document.getElementById('playMidi');
+	const midiPlayer = document.getElementById('midiPlayer');
+        const icon = playButton.querySelector('.speaker-icon'); // Get the icon inside the playButton
+	let isPlaying = false;
+	saveTranscriptButton.style.display = 'none'; // Initially hide buttons
+	saveSummaryButton.style.display = 'none';
+
+	/* Global state */
+	const appState = {
+	    originalFileName: ''
+	};
+
+	const gifUrls = [
+	        'https://i.imgur.com/wgwgrrM.gif',
+		'https://gifdb.com/images/high/dope-chicken-dance-with-sunglasses-eyhyk2r1k52mzuh0.gif',
+		'https://www.allyourbasearebelongtous.com/gif/allyourbase.gif',
+		'https://i.kym-cdn.com/photos/images/original/000/059/601/spiderman116_spideydancing1.gif',
+		'https://i.gifer.com/UwPC.gif',
+		'https://j.gifs.com/Rgk1LR.gif',
+		'https://i.gifer.com/YQDs.gif',
+		'https://i.gifer.com/XwI7.gif'
+        ];
+        const audioFiles = [
+            //'https://archive.org/download/HenryManciniBabyElephantWalk_201901/Henry%20Mancini%20-%20Baby%20Elephant%20Walk.mp3',
+	    '1.mp3',
+	    '2.mp3',
+	    '3.mp3',
+	    '4.mp3',
+	    '5.mp3',
+	    '6.mp3',
+	    '7.mp3',
+        ];
+
+        function updateVisitorCounter() {
+            var xhr = new XMLHttpRequest();
+            xhr.open('GET', '/counter', true);
+            xhr.onload = function() {
+		    if (xhr.status === 200) {
+			var count = parseInt(xhr.responseText, 10);
+			var countStr = String(count).padStart(4, '0');
+
+			for (var i = 0; i < countStr.length; i++) {
+			    var digit = countStr[i];
+			    document.getElementById('digit' + (i + 1)).src = digit + '.gif';
+			}
+		    } else {
+			console.error('Error retrieving counter')
+		    }
+	    };
+	    xhr.onerror = function() {
+                console.error('Error while sending request to server.');
+            };
+            xhr.send();
+	}
+
+	updateVisitorCounter();
+
+        dropArea.addEventListener('dragover', (event) => {
+            event.stopPropagation();
+            event.preventDefault();
+            event.dataTransfer.dropEffect = 'copy';
+        });
+
+	dropArea.addEventListener('drop', (event) => {
+	    event.stopPropagation();
+	    event.preventDefault();
+	    const file = event.dataTransfer.files[0];
+	    if (!file) {
+		alert('Please drop a file.');
+		return;
+	    }
+
+	    // Validate file extension
+	    const fileName = file.name;
+	    appState.originalFileName = fileName.substring(0, fileName.lastIndexOf('.')) || fileName;
+
+	    const fileExtension = fileName.slice(((fileName.lastIndexOf(".") - 1) >>> 0) + 2).toLowerCase();
+	    if (fileExtension !== 'wav' && fileExtension !== 'mp4') {
+		statusMessage.innerText = 'Error: Only .wav and .mp4 files are allowed!';
+	        console.log('Error: incorrect file extension: ' + fileName)
+		statusMessage.classList.remove('hidden');
+		return;
+	    }
+
+	    // If the extension is valid, proceed with the upload
+	    dropMessage.innerText = `File: ${file.name}`;
+	    const formData = new FormData();
+	    formData.append('file', file);
+	    uploadProgress.classList.remove('hidden');
+	    saveTranscriptButton.style.display = 'none';
+            saveSummaryButton.style.display = 'none';
+	    statusMessage.classList.remove('hidden');
+	    queueLengthMessage.style.display = 'none';
+	    statusMessage.innerText = 'Uploading...';
+
+            const xhr = new XMLHttpRequest();
+            xhr.open('POST', '/upload', true);
+
+            xhr.upload.onprogress = function(e) {
+                if (e.lengthComputable) {
+                    const percentComplete = Math.round((e.loaded / e.total) * 100);
+                    uploadProgress.value = percentComplete;
+                    statusMessage.innerText = `Uploading... ${percentComplete}%`;
+		    if (window.getComputedStyle(fileTransferAnim).display !== 'block') {
+			    fileTransferAnim.src = 'https://i.imgur.com/I5D2NXj.gif';
+			    fileTransferAnim.style.display = 'block'; // Show the file transfer gid
+	            }
+                }
+            };
+
+            xhr.onload = function() {
+                if (xhr.status === 200 || xhr.status === 202) {
+                    const response = JSON.parse(xhr.responseText);
+                    fileTransferAnim.style.display = 'none'; // Hide the file transfer gif
+                    uploadProgress.classList.add('hidden');
+                    statusMessage.innerText = 'Upload complete. Processing...'; // Update text
+                    // Choose a random GIF from the list
+                    dancingChicken.src = gifUrls[Math.floor(Math.random() * gifUrls.length)];
+                    dancingChicken.style.display = 'block'; // Show the random dancing chicken gif
+                   if (response.task_id) {
+                       checkTaskStatus(response.task_id); // Start checking status
+                    } else {
+                       statusMessage.innerText = 'Error: failed to get task_id. Please try again.';
+		       console.log('Error: failed to get task_id')
+                   }
+                } else {
+                    statusMessage.innerText = 'Error: upload failed - status code: ' + xhr.status + '. Please try again.';
+		    console.log('Error: upload failed - status code: ' + xhr.status)
+                }
+            };
+
+            xhr.onerror = function() {
+                uploadProgress.classList.add('hidden');
+                statusMessage.innerText = 'Upload failed. Please try again.';
+            };
+
+            xhr.send(formData);
+        });
+
+
+	function checkTaskStatus(taskId) {
+	    fetch(`/status?id=${taskId}`)
+	    .then(response => response.json())
+	    .then(data => {
+		if (data.Status === 'processing') {
+		    statusMessage.innerText = 'Processing... (expect 10-60mins)';
+		    queueLengthMessage.style.display = 'none';
+                    setTimeout(() => checkTaskStatus(taskId), 5000);
+		} else if (data.Status === 'waiting') {
+		    statusMessage.innerText = 'Your file is in the queue...';
+		    updateQueueLength();
+                    setTimeout(() => checkTaskStatus(taskId), 5000);
+                } else if (data.Status === 'completed') {
+                    uploadProgress.value = 100; 
+                    statusMessage.innerText = 'Processing complete.';
+		    queueLengthMessage.style.display = 'none';
+                    dancingChicken.style.display = 'none'; // Hide the dancing chicken gif on complete
+	            saveTranscriptButton.style.display = 'block'; // Show buttons when ready
+                    saveSummaryButton.style.display = 'block';
+		    saveTranscriptButton.onclick = function() {
+		        download(appState.originalFileName + '_transcript.txt', data.Result.Transcript);
+		    };
+		    saveSummaryButton.onclick = function() {
+		        download(appState.originalFileName + '_summary.txt', data.Result.Summary);
+		    };
+                } else {
+                    statusMessage.innerText = 'Error: ' + data.Result.ErrorMsg;
+		    console.log('Error: upload failed: ' + data.Result.ErrorMsg)
+                    dancingChicken.style.display = 'none'; // Hide the dancing chicken gif in case of error
+                }
+            })
+            .catch(error => {
+                statusMessage.innerText = 'Error checking task status. Please try again.';
+                dancingChicken.style.display = 'none'; // Hide the dancing chicken gif in case of error
+                console.error('Error:', error);
+            });
+        }
+
+	function updateQueueLength() {
+	    fetch('/tasksInQueue')
+	    .then(response => response.json())
+	    .then(data => {
+                if(data.tasks_in_queue > 1) {
+		    queueLengthMessage.innerText = `(${data.tasks_in_queue - 1} user(s) in queue)`;
+                    queueLengthMessage.style.display = ''; // Make sure it's visible if it was previously hidden
+                } else {
+                    queueLengthMessage.style.display = 'none'; // Hide the message if no users are in queue
+                }
+
+	    })
+	    .catch(error => {
+		console.error('Error:', error);
+	    });
+	}
+
+        function download(filename, text) {
+            const element = document.createElement('a');
+            element.setAttribute('href', 'data:text/plain;charset=utf-8,' + encodeURIComponent(text));
+            element.setAttribute('download', filename);
+
+            element.style.display = 'none';
+            document.body.appendChild(element);
+
+            element.click();
+
+            document.body.removeChild(element);
+        }
+        playButton.addEventListener('click', function() {
+            if (!isPlaying) {
+                // Randomly select a MIDI file
+                const randomMidi = audioFiles[Math.floor(Math.random() * audioFiles.length)];
+                midiPlayer.src = randomMidi;
+                midiPlayer.play();
+                icon.src = "pause-icon.png"; // Change to pause icon
+                playButton.textContent = " Pause MIDI"; // Adjust the text accordingly
+                playButton.insertBefore(icon, playButton.firstChild); // Reinsert the icon to keep it in front
+                isPlaying = true;
+            } else {
+                midiPlayer.pause();
+                icon.src = "play-icon.png"; // Change to play icon
+                playButton.textContent = " Play MIDI"; // Adjust the text accordingly
+                playButton.insertBefore(icon, playButton.firstChild); // Ensure icon remains at the start of the button
+                isPlaying = false;
+            }
+        });
+	document.getElementById('toggleTestimonials').addEventListener('click', function() {
+		var section = document.getElementById('testimonialsSection');
+		if (section.style.display === 'none') {
+		    section.style.display = 'block';
+		    fetchTestimonials(); // Load and display testimonials when the section is shown
+		} else {
+		    section.style.display = 'none';
+		}
+	});
+
+	function fetchTestimonials() {
+	    fetch('/get-testimonials')
+		.then(response => response.json()) // Expect a JSON response
+		.then(data => {
+		    const testimonialsElement = document.getElementById('testimonials');
+		    testimonialsElement.innerHTML = ''; // Clear existing testimonials
+		    data.forEach(testimonialText => {
+			const div = document.createElement('div');
+			div.textContent = testimonialText;
+			div.classList.add('testimonial'); // Use a class for styling
+			testimonialsElement.appendChild(div);
+		    });
+		    // Scroll to the bottom
+		    testimonialsElement.scrollTop = testimonialsElement.scrollHeight;
+		})
+		.catch(error => {
+		    console.error('Error:', error);
+		});
+	}
+
+	function submitTestimonial() {
+	    const inputElement = document.getElementById('testimonialInput');
+	    const testimonial = inputElement.value.trim(); // Trim input
+	    if (!testimonial) {
+		alert('Testimonial cannot be empty!');
+		return;
+	    }
+	    fetch('/submit-testimonial', {
+		method: 'POST',
+		headers: {
+		    'Content-Type': 'text/plain',
+		},
+		body: testimonial,
+	    })
+	    .then(response => response.text())
+	    .then(() => {
+		fetchTestimonials(); // Refresh the testimonials
+		document.getElementById('testimonialInput').value = ''; // Clear input
+	    })
+           .catch(error => {
+	    console.error('Error:', error);
+	   });
+	}
+
+    </script>
+
+</body>
+</html>
